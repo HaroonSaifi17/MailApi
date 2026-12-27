@@ -1,7 +1,6 @@
 const express = require('express')
 const cors = require('cors')
 const nodemailer = require('nodemailer')
-var smtpTransport = require('nodemailer-smtp-transport')
 const mongoose = require('mongoose')
 const Mail = require('./Model/mail')
 require('dotenv').config()
@@ -16,30 +15,23 @@ app.use(
   })
 )
 var transporter = nodemailer.createTransport(
-  smtpTransport({
+  {
     service: 'gmail',
     host: 'smtp.gmail.com',
     auth: {
       user: process.env.USERNAME,
       pass: process.env.PASSWORD,
     },
-  })
+  }
 )
 
-try {
-  mongoose.connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
-} catch (err) {
-  console.log('could not connect')
-}
-const dbConnection = mongoose.connection
-dbConnection.on('error', (err) => console.log(`Connection error ${err}`))
-dbConnection.once('open', () => console.log('Connected to DB!'))
-
-app.use(express.urlencoded({ extended: true }))
+app.use(express.urlencoded({ extended: false }))
+app.use(express.json())
 app.post('/', async (req, res) => {
+  const mail = req.body?.mail
+  if (typeof mail !== 'string' || mail.length > 254 || !/^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(mail)) {
+    return res.status(400).json({ error: 'Enter one email address' })
+  }
   try {
     let info = await transporter.sendMail({
       from: process.env.USERNAME,
@@ -84,16 +76,22 @@ app.post('/', async (req, res) => {
 `,
     })
     console.log('Message send %s', info.messageId)
-    res.status(200).end()
     await Mail.findOneAndUpdate(
       { mail: req.body.mail },
       { mail: req.body.mail },
       { upsert: true }
     )
+    res.status(200).end()
   } catch (error) {
-    res.status(500).json(error.message)
+    res.sendStatus(500)
   }
 })
-app.listen(process.env.PORT || port, () => {
-  console.log(`Server is listening at http://localhost:${port} `)
-})
+if (require.main === module) {
+  mongoose.connect(process.env.MONGODB_URI)
+    .then(() => app.listen(process.env.PORT || port))
+    .catch(() => {
+      console.error('Could not connect to MongoDB')
+      process.exitCode = 1
+    })
+}
+module.exports = app
