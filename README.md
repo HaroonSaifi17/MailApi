@@ -1,49 +1,18 @@
-# MailApi
+# Mail API
 
-[![Express.js](https://img.shields.io/badge/Express.js-4.x-orange.svg)](https://expressjs.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-16.x-green.svg)](https://nodejs.org/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+![Express](https://img.shields.io/badge/Express-16324f?style=flat) ![MongoDB](https://img.shields.io/badge/MongoDB-126e65?style=flat) ![Nodemailer](https://img.shields.io/badge/Nodemailer-455a79?style=flat)
 
-This repository contains a RESTful API built with Express.js designed to send Email to users using nodemailer.
+Save Campus Chronicles newsletter subscriptions and deliver a confirmation email through Gmail.
 
-### Features:
+## Getting started
 
-- **Express.js**: Utilizes Express.js for handling HTTP requests and routing.
-- **MongoDB**: Integrates MongoDB as the database to store and manage blog posts.
-- **RESTful API**: Follows RESTful principles for creating, updating, deleting, and retrieving blog posts.
-- **Modular Structure**: Organized codebase with modular components for scalability and maintainability.
+Configure `USERNAME`, `PASSWORD` (a Gmail app password) and `MONGODB_URI` in `.env`. Send one address in the `mail` field using JSON or URL-encoded data to `POST /` on port 4040. Configure rate limiting before exposing this endpoint publicly.
 
-### Setup:
+Use Node.js 24 and Bun.
 
-1. **Clone the Repository:**
-   ```
-   git clone https://github.com/HaroonSaifi17/MailApi.git
-   ```
+```sh
+bun install --frozen-lockfile
+bun run start
+```
 
-2. **Install Dependencies:**
-   ```
-   npm install
-   ```
-
-3. **Set Environment Variables:**
-   Create a `.env` file in the root directory and define the following variables:
-   ``` 
-   PORT=3000
-   MONGODB_URI=your_mongodb_uri
-   USERNAME=example 
-   PASSWORD=something
-   ```
-
-4. **Run the Server:**
-   ```
-   npm start
-   ```
-
-### Contribution:
-
-Contributions are welcome! Feel free to submit pull requests or open issues for any suggestions, bug fixes, or improvements.
-
-### License:
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
+Run the HTTP regression test with `bun run test`.
